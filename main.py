@@ -35,9 +35,13 @@ with sync_playwright() as p:
     #         "--disable-gpu"
     #     ]
     # )
-    browser = p.firefox.launch(
-        headless=True
+    # browser = p.firefox.launch(
+    #     headless=True
+    # )
+    browser = p.chromium.launch(
+        headless=False
     )
+    
     print("Browser version:", browser.version)
     print("User Agent:", page.evaluate("navigator.userAgent"))
     print("Platform:", page.evaluate("navigator.platform"))
@@ -56,7 +60,7 @@ with sync_playwright() as p:
         )
         page = browser.new_page()
         page.goto(URL, wait_until="domcontentloaded")
-        page.wait_for_timeout(10000)
+        page.wait_for_timeout(15000)
 
         html = page.content()
 
