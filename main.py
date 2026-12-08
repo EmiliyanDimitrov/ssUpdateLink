@@ -49,7 +49,14 @@ with sync_playwright() as p:
             print("NOT FOUND")
         else:
             stream = match.group(1)
-            print("Намерен е стрийм.")
+            
+            parsed = urlparse(stream)
+            
+            print("Намерен URL:", stream)
+            print("Scheme:", parsed.scheme)
+            print("Hostname:", parsed.hostname)
+            print("Path:", parsed.path)
+            print("Разрешени домейни:", ALLOWED_HOSTS)
 
             if is_valid(stream):
                 print("Валиден стрийм.")
