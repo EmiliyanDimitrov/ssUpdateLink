@@ -2,8 +2,8 @@
 name: TV Stream Checker
 
 on:
-  schedule:
-    - cron: '13 * * * *'
+  # schedule:
+  #   - cron: '13 * * * *'
   workflow_dispatch:
 
 permissions:
