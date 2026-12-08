@@ -35,6 +35,9 @@ with sync_playwright() as p:
             "--disable-gpu"
         ]
     )
+    print("Browser version:", browser.version)
+    print("User Agent:", page.evaluate("navigator.userAgent"))
+    print("Platform:", page.evaluate("navigator.platform"))
 
     try:
         context = browser.new_context(
