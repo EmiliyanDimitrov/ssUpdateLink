@@ -1,0 +1,69 @@
+import os
+import re
+import requests
+
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+URL = os.environ["SOURCE_URL"]
+RECEIVER_URL = os.environ["RECEIVER_URL"]
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ["ALLOWED_HOSTS"].split(",")
+    if host.strip()
+]
+
+
+def is_valid(stream_url):
+    parsed = urlparse(stream_url)
+
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname in ALLOWED_HOSTS
+        and ".m3u8" in parsed.path
+    )
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(
+        headless=True,
+        args=[
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu"
+        ]
+    )
+
+    try:
+        page = browser.new_page()
+        page.goto(URL, wait_until="domcontentloaded")
+        page.wait_for_timeout(10000)
+
+        html = page.content()
+
+        match = re.search(r'file\s*:\s*"([^"]+)"', html)
+
+        if not match:
+            print("NOT FOUND")
+        else:
+            stream = match.group(1)
+            print("Намерен е стрийм.")
+
+            if is_valid(stream):
+                print("Валиден стрийм.")
+
+                res = requests.post(
+                    RECEIVER_URL,
+                    data={"stream_url": stream},
+                    timeout=30
+                )
+
+                print("HTTP:", res.status_code)
+                print(res.text)
+            else:
+                print("Невалиден стрийм.")
+
+    finally:
+        browser.close()
