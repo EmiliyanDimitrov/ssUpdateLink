@@ -26,14 +26,17 @@ def is_valid(stream_url):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(
-        headless=True,
-        args=[
-            "--no-sandbox",
-            "--disable-setuid-sandbox",
-            "--disable-dev-shm-usage",
-            "--disable-gpu"
-        ]
+    # browser = p.chromium.launch(
+    #     headless=True,
+    #     args=[
+    #         "--no-sandbox",
+    #         "--disable-setuid-sandbox",
+    #         "--disable-dev-shm-usage",
+    #         "--disable-gpu"
+    #     ]
+    # )
+    browser = p.firefox.launch(
+        headless=True
     )
     print("Browser version:", browser.version)
     print("User Agent:", page.evaluate("navigator.userAgent"))
